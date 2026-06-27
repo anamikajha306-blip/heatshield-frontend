@@ -74,37 +74,31 @@ const thermalStatusColor =
     ? "#f97316"
     : "#22c55e";
 
-  async function handlePrediction() {
+  function handlePrediction() {
   setIsScanning(true);
 
-  try {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/predict`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        ndvi: Number(ndvi),
-        humidity: Number(humidity),
-        windSpeed: Number(windSpeed),
-        buildingDensity: Number(buildingDensity),
-      }),
-    });
+  setTimeout(() => {
+    const ndviValue = Number(ndvi);
+    const humidityValue = Number(humidity);
+    const windValue = Number(windSpeed);
+    const densityValue = Number(buildingDensity);
 
-    const data = await response.json();
+    const predictedTemp =
+      35 -
+      ndviValue * 5 -
+      humidityValue * 0.03 -
+      windValue * 0.08 +
+      densityValue * 0.12;
 
-    const roundedTemp = Number(data.temperature).toFixed(1);
+    const roundedTemp = predictedTemp.toFixed(1);
 
     setTemperature(roundedTemp);
     setRiskLevel(
       roundedTemp >= 40 ? "HIGH" : roundedTemp >= 35 ? "MEDIUM" : "LOW"
     );
-  } catch (error) {
-    console.error("Prediction failed:", error);
-    alert("Backend connection failed. Please check the API link.");
-  } finally {
+
     setIsScanning(false);
-  }
+  }, 2000);
 }
   // ================= MAIN APP LAYOUT =================
 
@@ -614,7 +608,9 @@ className="dock-hover"
       <div style={{ height: "16px", backgroundColor: "rgba(255, 255, 255, 0.03)", borderRadius: "6px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", padding: "2px" }}>
         <div className="bar-fill-animate" style={{ height: "100%", width: `${featureWeights.ndvi}%`, backgroundColor: "#22c55e", borderRadius: "4px", boxShadow: "0 0 10px rgba(34, 197, 94, 0.5)" }}></div>
       </div>
-      <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>45%</strong>
+     <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>
+  {featureWeights.ndvi}%
+</strong>
     </div>
 
     {/* HUMIDITY */}
@@ -623,7 +619,9 @@ className="dock-hover"
       <div style={{ height: "16px", backgroundColor: "rgba(255, 255, 255, 0.03)", borderRadius: "6px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", padding: "2px" }}>
         <div className="bar-fill-animate" style={{ height: "100%", width: `${featureWeights.humidity}%`, backgroundColor: "#3b82f6", borderRadius: "4px", boxShadow: "0 0 10px rgba(59, 130, 246, 0.5)" }}></div>
       </div>
-      <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>30%</strong>
+      <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>
+  {featureWeights.humidity}%
+</strong>
     </div>
 
     {/* WIND SPEED */}
@@ -632,7 +630,9 @@ className="dock-hover"
       <div style={{ height: "16px", backgroundColor: "rgba(255, 255, 255, 0.03)", borderRadius: "6px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", padding: "2px" }}>
         <div className="bar-fill-animate" style={{ height: "100%", width: `${featureWeights.wind}%`, backgroundColor: "#a855f7", borderRadius: "4px", boxShadow: "0 0 10px rgba(168, 85, 247, 0.5)" }}></div>
       </div>
-      <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>15%</strong>
+      <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>
+  {featureWeights.wind}%
+</strong>
     </div>
 
     {/* BUILDING DENSITY */}
@@ -641,7 +641,9 @@ className="dock-hover"
       <div style={{ height: "16px", backgroundColor: "rgba(255, 255, 255, 0.03)", borderRadius: "6px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", padding: "2px" }}>
         <div  className="bar-fill-animate" style={{ height: "100%", width: `${featureWeights.density}%`, backgroundColor: "#fb7185", borderRadius: "4px", boxShadow: "0 0 10px rgba(251, 113, 113, 0.5)" }}></div>
       </div>
-      <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>10%</strong>
+      <strong style={{ color: "#f8fafc", textAlign: "right", fontSize: "16px", fontFamily: "'Orbitron', sans-serif" }}>
+  {featureWeights.density}%
+</strong>
     </div>
   </div>
 </div>
